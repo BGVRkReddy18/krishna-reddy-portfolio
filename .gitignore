@@ -1,0 +1,6 @@
+# Local-only: old version backup, screenshots, build output
+_backup_v1/
+Screenshot*.png
+_deploy/
+.DS_Store
+.netlify/

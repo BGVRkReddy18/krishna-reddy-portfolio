@@ -1,0 +1,5 @@
+# Netlify rebuilds the site on every push to GitHub.
+# Only the site files are published (README, scripts and config are not).
+[build]
+  command = "rm -rf _deploy && mkdir _deploy && cp -R index.html css js assets _deploy/"
+  publish = "_deploy"
