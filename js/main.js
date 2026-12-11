@@ -287,7 +287,7 @@
   /* ================================================================ COPY BUTTONS */
   $$('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(b.dataset.copy)));
 
-  /* ================================================================ CONTACT FORM (Netlify Forms, mailto fallback) */
+  /* ================================================================ CONTACT FORM (Netlify Forms) */
   const form = $('#contactForm');
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -302,16 +302,12 @@
     if (!ok) { toast('Please add your name, a valid email and a message'); return; }
     const btn = form.querySelector('button[type="submit"]');
     const note = $('#formNote');
-    const mailtoFallback = () => {
-      const name = form.elements.name.value.trim();
-      const org = form.elements.subject.value.trim();
-      const subject = `Portfolio enquiry from ${name}${org ? ' — ' + org : ''}`;
-      const body = `${form.elements.message.value.trim()}\n\n— ${name}\n${form.elements.email.value.trim()}`;
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      toast('Opening your email app…');
+    const fail = (msg) => {
+      if (note) note.innerHTML = `${msg} You can also email me directly at <a href="mailto:${EMAIL}">${EMAIL}</a>.`;
+      toast('Message not sent');
     };
-    // Netlify Forms only exist on the deployed site; locally, fall back to mailto
-    if (location.protocol === 'file:') { mailtoFallback(); return; }
+    // Netlify Forms only work on the live site, not when index.html is opened as a local file
+    if (location.protocol === 'file:') { fail('The form works on the live site (krishna-reddy.netlify.app), not from a local file.'); return; }
     btn.disabled = true;
     fetch('/', {
       method: 'POST',
@@ -324,10 +320,7 @@
         if (note) note.textContent = 'Thanks! Your message was sent. I’ll get back to you soon.';
         toast('Message sent, thank you!');
       })
-      .catch(() => {
-        toast('Couldn’t send. Opening your email app instead');
-        mailtoFallback();
-      })
+      .catch(() => fail('Sorry, the message couldn’t be sent (check your connection or ad-blocker).'))
       .finally(() => { btn.disabled = false; });
   });
   form?.addEventListener('input', (e) => e.target.closest('.field')?.classList.remove('invalid'));
